@@ -34,5 +34,5 @@ export const forumTopics = [
 
 export const team = [
   ['Nisamar Rodríguez González', 'Actualidad'], ['Claudia Apolo Ruiz', 'Cultura'], ['José Benito González Cubo', 'Podcast'],
-  ['Maria Egea Aguirre', 'Sociedad'], ['Maria del Amparo López González', 'Comunidad'], ['Jorge Marrero Martín', 'Deporte'],
+  ['María Egea Aguirre', 'Sociedad'], ['María del Amparo López González', 'Comunidad'], ['Jorge Marrero Martín', 'Deporte'],
 ];
