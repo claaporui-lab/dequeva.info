@@ -32,6 +32,15 @@ export const forumTopics = [
   { title: '¿El deporte debería ocupar más espacio en clase?', author: 'Sara R.', comments: 24, likes: 57 },
 ];
 
+export const teamPhotos: [string, string][] = [
+  ['Amparo', '/images/team/Foto_Amparo.jpeg'],
+  ['Jorge', '/images/team/Foto_Jorge.jpeg'],
+  ['José', '/images/team/Foto_Jose_Benito.jpeg'],
+  ['Nisamar', '/images/team/Foto_Nisamar.jpeg'],
+  ['Claudia', '/images/team/Foto_Claudia%20copy.jpg'],
+  ['Egea', '/images/team/Foto_Maria_Egea%20copy.jpeg'],
+];
+
 export const team = [
   ['Nisamar Rodríguez González', 'Actualidad'], ['Claudia Apolo Ruiz', 'Cultura'], ['José Benito González Cubo', 'Podcast'],
   ['María Egea Aguirre', 'Sociedad'], ['María del Amparo López González', 'Comunidad'], ['Jorge Marrero Martín', 'Deporte'],
