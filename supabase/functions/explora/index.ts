@@ -17,8 +17,11 @@ class UpstreamError extends Error {
 }
 
 async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new UpstreamError(response.status);
+  const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; DeQueVa/1.0)" } });
+  if (!response.ok) {
+    console.error("explora upstream", response.status, url.split("?")[0]);
+    throw new UpstreamError(response.status);
+  }
   return response.json();
 }
 
