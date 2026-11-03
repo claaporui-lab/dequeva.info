@@ -1,0 +1,54 @@
+import { useState, type FormEvent } from 'react';
+import { BookOpen } from 'lucide-react';
+import Logo from '@/components/Logo';
+import { ExploreError, ExploreLoading, ExploreShell } from '@/components/explore/ExploreShell';
+import { callEdgeFunction } from '@/lib/edgeFunction';
+
+type Book = { key: string; title: string; author: string; year: number | null; coverId: number | null };
+
+export default function BooksCard() {
+  const [query, setQuery] = useState('');
+  const [books, setBooks] = useState<Book[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const search = async (event: FormEvent) => {
+    event.preventDefault();
+    if (query.trim().length < 2) return;
+    setError(''); setLoading(true);
+    try {
+      const data = await callEdgeFunction<{ books: Book[] }>('explora', { action: 'books', query: query.trim() });
+      setBooks(data.books);
+    } catch (err) {
+      setBooks(null);
+      setError(err instanceof Error ? err.message : '');
+    } finally { setLoading(false); }
+  };
+
+  return <ExploreShell wide title="Libros" icon={<BookOpen size={20} />} source={{ label: 'Open Library', url: 'https://openlibrary.org/' }}>
+    <form onSubmit={search} className="flex gap-3">
+      <label htmlFor="books-search" className="sr-only">Buscar libro</label>
+      <input id="books-search" value={query} onChange={event => setQuery(event.target.value)} className="input" placeholder="Busca un libro o un autor" />
+      <button type="submit" disabled={loading} className="btn shrink-0 bg-brand-ink text-white disabled:opacity-60">Buscar</button>
+    </form>
+
+    <div className="mt-6">
+      {loading && <ExploreLoading />}
+      {!loading && error && <ExploreError message={error} />}
+      {!loading && !error && books && books.length === 0 && <p className="text-sm text-black/60">No hemos encontrado libros con esa búsqueda.</p>}
+      {!loading && !error && books && books.length > 0 && <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {books.map(book => <li key={book.key}>
+          <a href={`https://openlibrary.org${book.key}`} target="_blank" rel="noopener noreferrer" className="group block">
+            <div className="aspect-[2/3] overflow-hidden rounded-2xl shadow-card transition group-hover:-translate-y-1">
+              {book.coverId
+                ? <img src={`https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg`} alt={book.title} className="h-full w-full object-cover" loading="lazy" />
+                : <div className="flex h-full w-full items-center justify-center bg-brand-lavender"><Logo compact /></div>}
+            </div>
+            <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-tight">{book.title}</p>
+            <p className="mt-1 truncate text-xs text-black/60">{[book.author, book.year].filter(Boolean).join(' · ')}</p>
+          </a>
+        </li>)}
+      </ul>}
+    </div>
+  </ExploreShell>;
+}

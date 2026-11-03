@@ -3,7 +3,11 @@
   "functions": {
     "agent": {
       "hasChanged": false,
-      "hash": "40597630729602aa903be6895ca976f4264021008cb74a0b7a6a20f9bb9b0b43"
+      "hash": "977dee6d1c498e31da12bb607f8a7b0596db95a4cec43f41119c4273d24d8099"
+    },
+    "explora": {
+      "hasChanged": false,
+      "hash": "e4ddf674b9445a292794b687005ce0dbe5dcef80dbdb03c5d203dbd86c15d47b"
     }
   }
 }

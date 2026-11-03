@@ -1,2 +1,5 @@
 [functions.agent]
 verify_jwt = true
+
+[functions.explora]
+verify_jwt = false
