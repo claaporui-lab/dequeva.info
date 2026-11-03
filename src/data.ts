@@ -38,7 +38,7 @@ export const teamPhotos: [string, string][] = [
   ['José', '/images/team/Foto_Jose_Benito_%282%29.jpeg'],
   ['Nisamar', '/images/team/Foto_Nisamar.png'],
   ['Claudia', '/images/team/Foto_Claudia_%282%29.png'],
-  ['Egea', '/images/team/Foto_Maria_Egea%20copy%202.jpeg'],
+  ['Egea', '/images/team/Foto_Maria_Egea.jpg'],
 ];
 
 export const team = [
