@@ -26,13 +26,19 @@ export default function CountryCard() {
     ['Capital', country.capital || '—'],
     ['Idiomas', country.languages.join(', ') || '—'],
     ['Moneda', country.currencies.join(', ') || '—'],
-    ['Prefijo', country.callingCode || '—'],
+    ['Prefijo telefónico', country.callingCode || '—'],
   ] : [];
 
-  return <ExploreShell title="Países" icon={<Globe size={20} />} source={{ label: 'Countries.dev', url: 'https://countries.dev/' }}>
+  return <ExploreShell
+    title="Países"
+    icon={<Globe size={20} />}
+    source={{ label: 'Countries.dev', url: 'https://countries.dev/' }}
+    intro="Consulta la capital, los idiomas, la moneda y el prefijo telefónico de cualquier país del mundo."
+    tip="El buscador funciona con el nombre en inglés, por ejemplo Spain, Japan o Chile."
+  >
     <form onSubmit={search} className="flex gap-3">
       <label htmlFor="country-search" className="sr-only">Buscar país</label>
-      <input id="country-search" value={query} onChange={event => setQuery(event.target.value)} className="input" placeholder="Busca un país, por ejemplo Chile" />
+      <input id="country-search" value={query} onChange={event => setQuery(event.target.value)} className="input" placeholder="Nombre del país en inglés" />
       <button type="submit" disabled={loading} className="btn shrink-0 bg-brand-ink text-white disabled:opacity-60">Buscar</button>
     </form>
 

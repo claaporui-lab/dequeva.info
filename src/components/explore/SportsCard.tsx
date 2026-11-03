@@ -47,10 +47,17 @@ export default function SportsCard() {
     } finally { setLoading(false); }
   };
 
-  return <ExploreShell wide title="Deporte" icon={<Trophy size={20} />} source={{ label: 'TheSportsDB', url: 'https://www.thesportsdb.com/' }}>
+  return <ExploreShell
+    wide
+    title="Equipos y partidos"
+    icon={<Trophy size={20} />}
+    source={{ label: 'TheSportsDB', url: 'https://www.thesportsdb.com/' }}
+    intro="Busca un equipo y descubre su liga, su estadio y su país, además de sus últimos resultados y sus próximos partidos."
+    tip="Escribe el nombre de un club, por ejemplo Real Madrid o Barcelona, y elige el equipo de la lista."
+  >
     <form onSubmit={search} className="flex gap-3">
       <label htmlFor="sports-search" className="sr-only">Buscar equipo</label>
-      <input id="sports-search" value={query} onChange={event => setQuery(event.target.value)} className="input" placeholder="Busca un equipo, por ejemplo Real Madrid" />
+      <input id="sports-search" value={query} onChange={event => setQuery(event.target.value)} className="input" placeholder="Nombre del equipo" />
       <button type="submit" disabled={loading} className="btn shrink-0 bg-brand-ink text-white disabled:opacity-60">Buscar</button>
     </form>
 

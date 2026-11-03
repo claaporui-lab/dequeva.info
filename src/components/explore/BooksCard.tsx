@@ -25,10 +25,17 @@ export default function BooksCard() {
     } finally { setLoading(false); }
   };
 
-  return <ExploreShell wide title="Libros" icon={<BookOpen size={20} />} source={{ label: 'Open Library', url: 'https://openlibrary.org/' }}>
+  return <ExploreShell
+    wide
+    title="Libros y autores"
+    icon={<BookOpen size={20} />}
+    source={{ label: 'Open Library', url: 'https://openlibrary.org/' }}
+    intro="Busca libros por su título o por su autor y descubre nuevas lecturas, con su año de publicación y su portada."
+    tip="Escribe un título o un autor. Verás hasta 8 resultados, y al pulsar una portada se abre su ficha."
+  >
     <form onSubmit={search} className="flex gap-3">
       <label htmlFor="books-search" className="sr-only">Buscar libro</label>
-      <input id="books-search" value={query} onChange={event => setQuery(event.target.value)} className="input" placeholder="Busca un libro o un autor" />
+      <input id="books-search" value={query} onChange={event => setQuery(event.target.value)} className="input" placeholder="Título o autor" />
       <button type="submit" disabled={loading} className="btn shrink-0 bg-brand-ink text-white disabled:opacity-60">Buscar</button>
     </form>
 

@@ -26,5 +26,11 @@ export default function QuakesCard() {
       </li>)}
     </ul>;
 
-  return <ExploreShell title="Terremotos de hoy" icon={<Activity size={20} />} source={{ label: 'USGS', url: 'https://earthquake.usgs.gov/earthquakes/map/' }}>{body}</ExploreShell>;
+  return <ExploreShell
+    title="Terremotos de hoy"
+    icon={<Activity size={20} />}
+    source={{ label: 'USGS', url: 'https://earthquake.usgs.gov/earthquakes/map/' }}
+    intro="Los terremotos de magnitud 4,5 o más registrados en las últimas 24 horas, con su lugar y su hora. Los más recientes aparecen primero."
+    tip="Pulsa «Detalle» en cualquier terremoto para ver su ficha con el mapa."
+  >{body}</ExploreShell>;
 }
