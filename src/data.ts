@@ -33,7 +33,7 @@ export const forumTopics = [
 ];
 
 export const teamPhotos: [string, string][] = [
-  ['Amparo', '/images/team/Foto_Amparo.jpeg'],
+  ['Amparo', '/images/team/Foto_Maria_del_Amparo.png'],
   ['Jorge', '/images/team/Foto_Jorge.jpeg'],
   ['José', '/images/team/Foto_Jose_Benito_%282%29.jpeg'],
   ['Nisamar', '/images/team/Foto_Nisamar.png'],

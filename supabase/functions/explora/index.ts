@@ -59,14 +59,10 @@ async function translateToSpanish(texts: string[]): Promise<string[] | null> {
 async function apod() {
   const key = Deno.env.get("NASA_API_KEY") || "DEMO_KEY";
   const data = (await fetchJson(`https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(key)}`)) as Record<string, unknown>;
-  const title = text(data.title);
-  const explanation = text(data.explanation, 2000);
-  const spanish = await translateToSpanish([title, explanation]);
   return {
-    title: spanish?.[0] || title,
+    title: text(data.title),
     date: text(data.date, 20),
-    explanation: spanish?.[1] || explanation,
-    translated: spanish !== null,
+    explanation: text(data.explanation, 2000),
     mediaType: data.media_type === "video" ? "video" : "image",
     url: text(data.url, 500),
     hdurl: text(data.hdurl, 500),
@@ -79,7 +75,7 @@ async function quakes() {
     features?: { id: string; properties: { mag: number | null; place: string | null; time: number; url: string } }[];
   };
   const features = Array.isArray(data.features) ? data.features : [];
-  const quakes = features
+  return features
     .map(f => ({
       id: f.id,
       magnitude: typeof f.properties.mag === "number" ? f.properties.mag : 0,
@@ -89,8 +85,6 @@ async function quakes() {
     }))
     .sort((a, b) => b.time - a.time)
     .slice(0, 10);
-  const places = await translateToSpanish(quakes.map(q => q.place));
-  return quakes.map((q, i) => ({ ...q, place: places?.[i] || q.place }));
 }
 
 const SPORTS_BASE = "https://www.thesportsdb.com/api/v1/json/3/";
