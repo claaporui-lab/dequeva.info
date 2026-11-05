@@ -2,26 +2,41 @@ import { useState, type FormEvent } from 'react';
 import { BookOpen } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { ExploreError, ExploreLoading, ExploreShell } from '@/components/explore/ExploreShell';
-import { callEdgeFunction } from '@/lib/edgeFunction';
+import { requestJson, toApiRequestError, type ApiRequestError } from '@/lib/apiRequest';
 
 type Book = { key: string; title: string; author: string; year: number | null; coverId: number | null };
+type RawDoc = { key?: string; title?: string; author_name?: string[]; first_publish_year?: number; cover_i?: number };
+
+const NO_RESULTS = 'No hemos encontrado resultados';
+
+async function searchBooks(query: string): Promise<Book[]> {
+  const data = await requestJson<{ docs?: RawDoc[] }>(
+    `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=8&fields=key,title,author_name,first_publish_year,cover_i`,
+  );
+  return (data.docs ?? []).slice(0, 8).map(doc => ({
+    key: doc.key ?? '',
+    title: doc.title ?? '',
+    author: Array.isArray(doc.author_name) ? (doc.author_name[0] ?? '') : '',
+    year: typeof doc.first_publish_year === 'number' ? doc.first_publish_year : null,
+    coverId: typeof doc.cover_i === 'number' ? doc.cover_i : null,
+  }));
+}
 
 export default function BooksCard() {
   const [query, setQuery] = useState('');
   const [books, setBooks] = useState<Book[] | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<ApiRequestError | null>(null);
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
     if (query.trim().length < 2) return;
-    setError(''); setLoading(true);
+    setError(null); setLoading(true);
     try {
-      const data = await callEdgeFunction<{ books: Book[] }>('explora', { action: 'books', query: query.trim() });
-      setBooks(data.books);
+      setBooks(await searchBooks(query.trim()));
     } catch (err) {
       setBooks(null);
-      setError(err instanceof Error ? err.message : '');
+      setError(toApiRequestError(err));
     } finally { setLoading(false); }
   };
 
@@ -41,8 +56,8 @@ export default function BooksCard() {
 
     <div className="mt-6">
       {loading && <ExploreLoading />}
-      {!loading && error && <ExploreError message={error} />}
-      {!loading && !error && books && books.length === 0 && <p className="text-sm text-black/60">No hemos encontrado libros con esa búsqueda.</p>}
+      {!loading && error && <ExploreError detail={error.detail} />}
+      {!loading && !error && books && books.length === 0 && <p className="text-sm text-black/60">{NO_RESULTS}</p>}
       {!loading && !error && books && books.length > 0 && <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {books.map(book => <li key={book.key}>
           <a href={`https://openlibrary.org${book.key}`} target="_blank" rel="noopener noreferrer" className="group block">

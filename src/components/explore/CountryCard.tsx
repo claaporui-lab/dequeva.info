@@ -1,24 +1,57 @@
 import { useState, type FormEvent } from 'react';
 import { Globe } from 'lucide-react';
 import { ExploreError, ExploreLoading, ExploreShell } from '@/components/explore/ExploreShell';
-import { callEdgeFunction } from '@/lib/edgeFunction';
+import { requestJson, toApiRequestError, type ApiRequestError } from '@/lib/apiRequest';
 
 type Country = { name: string; capital: string; flag: string; flagUrl: string; languages: string[]; currencies: string[]; callingCode: string };
+type RawCountry = {
+  name?: string;
+  capital?: string;
+  flag?: string;
+  flags?: { png?: string };
+  languages?: { name?: string }[];
+  currencies?: { name?: string }[];
+  callingCodes?: string[];
+};
+
+const NO_RESULTS = 'No hemos encontrado resultados';
+const COUNTRY_FIELDS = 'name,capital,flag,flags,languages,currencies,callingCodes';
+
+async function searchCountry(query: string): Promise<Country | null> {
+  const data = await requestJson<RawCountry[]>(`https://countries.dev/name/${encodeURIComponent(query)}?fullText=true&fields=${COUNTRY_FIELDS}`);
+  const raw = data[0];
+  if (!raw) return null;
+  const callingCode = raw.callingCodes?.[0];
+  return {
+    name: raw.name ?? '',
+    capital: raw.capital ?? '',
+    flag: raw.flag ?? '',
+    flagUrl: raw.flags?.png ?? '',
+    languages: (raw.languages ?? []).map(l => l.name ?? '').filter(Boolean),
+    currencies: (raw.currencies ?? []).map(c => c.name ?? '').filter(Boolean),
+    callingCode: callingCode ? `+${callingCode}` : '',
+  };
+}
 
 export default function CountryCard() {
   const [query, setQuery] = useState('');
   const [country, setCountry] = useState<Country | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<ApiRequestError | null>(null);
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
     if (query.trim().length < 2) return;
-    setError(''); setLoading(true); setCountry(null);
+    setError(null); setNotFound(false); setLoading(true); setCountry(null);
     try {
-      setCountry(await callEdgeFunction<Country>('explora', { action: 'country', query: query.trim() }));
+      const result = await searchCountry(query.trim());
+      setCountry(result);
+      setNotFound(result === null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : '');
+      const apiError = toApiRequestError(err);
+      if (apiError.status === 404) setNotFound(true);
+      else setError(apiError);
     } finally { setLoading(false); }
   };
 
@@ -44,7 +77,8 @@ export default function CountryCard() {
 
     <div className="mt-6">
       {loading && <ExploreLoading />}
-      {!loading && error && <ExploreError message={error} />}
+      {!loading && error && <ExploreError detail={error.detail} />}
+      {!loading && !error && notFound && <p className="text-sm text-black/60">{NO_RESULTS}</p>}
       {!loading && !error && country && <div className="space-y-4">
         <div className="flex items-center gap-4">
           {country.flagUrl ? <img src={country.flagUrl} alt={`Bandera de ${country.name}`} className="h-14 w-20 rounded-xl object-cover shadow-card" /> : <span className="text-5xl" aria-hidden="true">{country.flag}</span>}

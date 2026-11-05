@@ -21,6 +21,6 @@ export function ExploreLoading() {
   return <div className="flex items-center gap-3 py-6 text-sm font-semibold text-black/60" role="status"><Loader2 size={18} className="animate-spin text-brand-purple" />Cargando...</div>;
 }
 
-export function ExploreError({ message }: { message: string }) {
-  return <div className="flex items-start gap-3 rounded-2xl bg-brand-cream p-4 text-sm font-semibold text-black/70"><AlertTriangle size={18} className="mt-0.5 shrink-0 text-brand-orange" /><p>{message || 'Ahora mismo no podemos cargar esto'}</p></div>;
+export function ExploreError({ message = 'Ahora mismo no podemos cargar esto', detail }: { message?: string; detail?: string }) {
+  return <div className="flex items-start gap-3 rounded-2xl bg-brand-cream p-4 text-sm font-semibold text-black/70"><AlertTriangle size={18} className="mt-0.5 shrink-0 text-brand-orange" /><div><p>{message}</p>{detail && <p className="mt-1 text-xs font-normal text-black/50">Detalle: {detail}</p>}</div></div>;
 }
