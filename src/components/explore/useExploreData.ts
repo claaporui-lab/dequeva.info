@@ -12,7 +12,7 @@ export function useExploreData<T>(body: Record<string, unknown>): ExploreState<T
     setState({ data: null, error: '', loading: true });
     callEdgeFunction<T>('explora', JSON.parse(key) as Record<string, unknown>)
       .then(data => { if (active) setState({ data, error: '', loading: false }); })
-      .catch((err: unknown) => { if (active) setState({ data: null, error: err instanceof Error ? err.message : '', loading: false }); });
+      .catch(() => { if (active) setState({ data: null, error: 'Ahora mismo no podemos cargar esto', loading: false }); });
     return () => { active = false; };
   }, [key]);
 

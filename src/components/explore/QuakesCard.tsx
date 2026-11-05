@@ -1,8 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Activity } from 'lucide-react';
 import { ExploreError, ExploreLoading, ExploreShell } from '@/components/explore/ExploreShell';
-import { useExploreData } from '@/components/explore/useExploreData';
 
 type Quake = { id: string; magnitude: number; place: string; time: number; url: string };
+type UsgsFeature = { id: string; properties: { mag: number | null; place: string | null; time: number; url: string } };
+
+const USGS_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson';
+const LOAD_ERROR = 'Ahora mismo no podemos cargar esto';
 
 function magnitudeStyle(magnitude: number) {
   if (magnitude >= 6) return 'bg-red-600 text-white';
@@ -10,13 +14,39 @@ function magnitudeStyle(magnitude: number) {
   return 'bg-brand-blue text-brand-ink';
 }
 
-export default function QuakesCard() {
-  const { data, error, loading } = useExploreData<{ quakes: Quake[] }>({ action: 'quakes' });
+async function loadQuakes(signal: AbortSignal): Promise<Quake[]> {
+  const response = await fetch(USGS_URL, { signal });
+  if (!response.ok) throw new Error(`USGS ${response.status}`);
+  const data = await response.json() as { features?: UsgsFeature[] };
+  const features = Array.isArray(data.features) ? data.features : [];
+  return features
+    .map(f => ({
+      id: f.id,
+      magnitude: typeof f.properties.mag === 'number' ? f.properties.mag : 0,
+      place: f.properties.place ?? '',
+      time: f.properties.time,
+      url: f.properties.url ?? '',
+    }))
+    .sort((a, b) => b.time - a.time)
+    .slice(0, 10);
+}
 
-  const body = loading ? <ExploreLoading /> : error || !data ? <ExploreError message={error} /> : data.quakes.length === 0
+export default function QuakesCard() {
+  const [state, setState] = useState<{ loading: boolean; quakes: Quake[] | null }>({ loading: true, quakes: null });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadQuakes(controller.signal)
+      .then(quakes => setState({ loading: false, quakes }))
+      .catch(() => { if (!controller.signal.aborted) setState({ loading: false, quakes: null }); });
+    return () => controller.abort();
+  }, []);
+
+  const { loading, quakes } = state;
+  const body = loading ? <ExploreLoading /> : !quakes ? <ExploreError message={LOAD_ERROR} /> : quakes.length === 0
     ? <p className="text-sm font-semibold text-black/70">Hoy no ha habido terremotos de magnitud 4,5 o más</p>
     : <ul className="divide-y divide-black/5">
-      {data.quakes.map(quake => <li key={quake.id} className="flex items-center gap-4 py-3">
+      {quakes.map(quake => <li key={quake.id} className="flex items-center gap-4 py-3">
         <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold ${magnitudeStyle(quake.magnitude)}`}>{quake.magnitude.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold">{quake.place || 'Lugar sin determinar'}</p>
