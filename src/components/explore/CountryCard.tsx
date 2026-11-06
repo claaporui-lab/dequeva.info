@@ -66,7 +66,7 @@ export default function CountryCard() {
     title="Países"
     icon={<Globe size={20} />}
     source={{ label: 'Countries.dev', url: 'https://countries.dev/' }}
-    intro="Consulta la capital, los idiomas, la moneda y el prefijo telefónico de cualquier país del mundo."
+    intro="Dime un país y te cuento su capital, su bandera, sus idiomas y su moneda."
     tip="El buscador funciona con el nombre en inglés, por ejemplo Spain, Japan o Chile."
   >
     <form onSubmit={search} className="flex gap-3">

@@ -121,7 +121,7 @@ export default function ApodCard() {
     title="Foto del día"
     icon={<Camera size={20} />}
     source={{ label: 'NASA (APOD)', url: 'https://apod.nasa.gov/apod/' }}
-    intro="Cada día, la NASA elige una imagen del universo y explica qué se ve en ella: galaxias, nebulosas, planetas o eclipses."
+    intro="¡Mira! Cada día la NASA elige una foto del universo y me encanta contártela."
     tip="Pulsa «Leer más» para ver la explicación completa de la foto de hoy."
   >{body}</ExploreShell>;
 }

@@ -45,7 +45,7 @@ export default function BooksCard() {
     title="Libros y autores"
     icon={<BookOpen size={20} />}
     source={{ label: 'Open Library', url: 'https://openlibrary.org/' }}
-    intro="Busca libros por su título o por su autor y descubre nuevas lecturas, con su año de publicación y su portada."
+    intro="¿Buscas tu próxima lectura? Pon un título o un autor y yo te lo encuentro."
     tip="Escribe un título o un autor. Verás hasta 8 resultados, y al pulsar una portada se abre su ficha."
   >
     <form onSubmit={search} className="flex gap-3">

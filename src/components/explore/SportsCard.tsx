@@ -89,7 +89,7 @@ export default function SportsCard() {
     title="Equipos y partidos"
     icon={<Trophy size={20} />}
     source={{ label: 'TheSportsDB', url: 'https://www.thesportsdb.com/' }}
-    intro="Busca un equipo y descubre su liga, su estadio y su país, además de sus últimos resultados y sus próximos partidos."
+    intro="Busca tu equipo y te enseño su escudo, sus resultados y sus próximos partidos."
     tip="Escribe el nombre de un club, por ejemplo Real Madrid o Barcelona, y elige el equipo de la lista."
   >
     <form onSubmit={search} className="flex gap-3">
