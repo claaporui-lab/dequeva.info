@@ -38,10 +38,9 @@ export const teamPhotos: [string, string][] = [
   ['José', '/images/team/Foto_Jose_Benito_%282%29.jpeg'],
   ['Nisamar', '/images/team/Foto_Nisamar.png'],
   ['Claudia', '/images/team/Foto_Claudia_%282%29.png'],
-  ['Egea', '/images/team/Foto_Maria_Egea.jpg'],
 ];
 
 export const team = [
   ['Nisamar Rodríguez González', 'Actualidad'], ['Claudia Apolo Ruiz', 'Cultura'], ['José Benito González Cubo', 'Podcast'],
-  ['María Egea Aguirre', 'Sociedad'], ['María del Amparo López González', 'Comunidad'], ['Jorge Marrero Martín', 'Deporte'],
+  ['Dequevito', 'Mascota'], ['María del Amparo López González', 'Comunidad'], ['Jorge Marrero Martín', 'Deporte'],
 ];
