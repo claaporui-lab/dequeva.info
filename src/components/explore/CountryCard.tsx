@@ -33,7 +33,7 @@ async function searchCountry(query: string): Promise<Country | null> {
   };
 }
 
-export default function CountryCard() {
+export default function CountryCard({ onUse }: { onUse: () => Promise<boolean> }) {
   const [query, setQuery] = useState('');
   const [country, setCountry] = useState<Country | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -42,7 +42,7 @@ export default function CountryCard() {
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
-    if (query.trim().length < 2) return;
+    if (query.trim().length < 2 || !(await onUse())) return;
     setError(null); setNotFound(false); setLoading(true); setCountry(null);
     try {
       const result = await searchCountry(query.trim());

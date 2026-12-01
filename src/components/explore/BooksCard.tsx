@@ -22,7 +22,7 @@ async function searchBooks(query: string): Promise<Book[]> {
   }));
 }
 
-export default function BooksCard() {
+export default function BooksCard({ onUse }: { onUse: () => Promise<boolean> }) {
   const [query, setQuery] = useState('');
   const [books, setBooks] = useState<Book[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -30,7 +30,7 @@ export default function BooksCard() {
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
-    if (query.trim().length < 2) return;
+    if (query.trim().length < 2 || !(await onUse())) return;
     setError(null); setLoading(true);
     try {
       setBooks(await searchBooks(query.trim()));

@@ -62,23 +62,29 @@ Deno.serve(async (req: Request) => {
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
     });
-    const { data: userData, error: userError } = await supabase.auth.getUser();
-    if (userError || !userData.user) return json({ error: "Necesitas iniciar sesión" }, 401);
-
+    const { data: userData } = await supabase.auth.getUser();
     const body = await req.json().catch(() => null);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const visitorKey = typeof body?.visitorKey === "string" ? body.visitorKey.trim() : "";
     if (!message || message.length > MAX_MESSAGE_LENGTH) {
       return json({ error: `El mensaje debe tener entre 1 y ${MAX_MESSAGE_LENGTH} caracteres` }, 400);
     }
 
-    const oneMinuteAgo = new Date(Date.now() - 60_000).toISOString();
-    const { count, error: countError } = await supabase
-      .from("agent_questions")
-      .select("id", { count: "exact", head: true })
-      .gte("created_at", oneMinuteAgo);
-    if (countError) throw countError;
-    if ((count ?? 0) >= MAX_QUESTIONS_PER_MINUTE) {
-      return json({ error: "Has hecho muchas preguntas seguidas. Espera un minuto e inténtalo de nuevo." }, 429);
+    if (!userData.user) {
+      if (visitorKey.length < 16 || visitorKey.length > 200) return json({ error: "Necesitas iniciar sesión" }, 401);
+      const { data: allowed, error: claimError } = await supabase.rpc("claim_guest_feature_use", { p_visitor_key: visitorKey, p_feature: "assistant" });
+      if (claimError) throw claimError;
+      if (allowed !== true) return json({ error: "FREE_LIMIT" }, 403);
+    } else {
+      const oneMinuteAgo = new Date(Date.now() - 60_000).toISOString();
+      const { count, error: countError } = await supabase
+        .from("agent_questions")
+        .select("id", { count: "exact", head: true })
+        .gte("created_at", oneMinuteAgo);
+      if (countError) throw countError;
+      if ((count ?? 0) >= MAX_QUESTIONS_PER_MINUTE) {
+        return json({ error: "Has hecho muchas preguntas seguidas. Espera un minuto e inténtalo de nuevo." }, 429);
+      }
     }
 
     const openRouterKey = Deno.env.get("OPENROUTER_API_KEY");
@@ -87,8 +93,10 @@ Deno.serve(async (req: Request) => {
       return json({ error: "El asistente no está configurado todavía" }, 503);
     }
 
-    const { error: insertError } = await supabase.from("agent_questions").insert({});
-    if (insertError) throw insertError;
+    if (userData.user) {
+      const { error: insertError } = await supabase.from("agent_questions").insert({});
+      if (insertError) throw insertError;
+    }
 
     const llm = new ChatOpenAI({
       model: "openrouter/free",

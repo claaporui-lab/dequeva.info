@@ -31,16 +31,19 @@ async function loadQuakes(signal: AbortSignal): Promise<Quake[]> {
     .slice(0, 10);
 }
 
-export default function QuakesCard() {
+export default function QuakesCard({ onUse }: { onUse: () => Promise<boolean> }) {
   const [state, setState] = useState<{ loading: boolean; quakes: Quake[] | null }>({ loading: true, quakes: null });
 
   useEffect(() => {
     const controller = new AbortController();
-    loadQuakes(controller.signal)
-      .then(quakes => setState({ loading: false, quakes }))
-      .catch(() => { if (!controller.signal.aborted) setState({ loading: false, quakes: null }); });
+    onUse().then(allowed => {
+      if (!allowed) { setState({ loading: false, quakes: [] }); return; }
+      return loadQuakes(controller.signal)
+        .then(quakes => setState({ loading: false, quakes }))
+        .catch(() => { if (!controller.signal.aborted) setState({ loading: false, quakes: null }); });
+    });
     return () => controller.abort();
-  }, []);
+  }, [onUse]);
 
   const { loading, quakes } = state;
   const body = loading ? <ExploreLoading /> : !quakes ? <ExploreError message={LOAD_ERROR} /> : quakes.length === 0

@@ -55,7 +55,7 @@ function MatchList({ matches }: { matches: Match[] }) {
   </ul>;
 }
 
-export default function SportsCard() {
+export default function SportsCard({ onUse }: { onUse: () => Promise<boolean> }) {
   const [query, setQuery] = useState('');
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [selected, setSelected] = useState<Team | null>(null);
@@ -65,7 +65,7 @@ export default function SportsCard() {
 
   const search = async (event: FormEvent) => {
     event.preventDefault();
-    if (query.trim().length < 2) return;
+    if (query.trim().length < 2 || !(await onUse())) return;
     setError(null); setLoading(true); setSelected(null); setEvents(null);
     try {
       setTeams(await searchTeams(query.trim()));
