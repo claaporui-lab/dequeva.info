@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Flag, MessageCircle, Send, Trash2 } from 'lucide-react';
 import Chat from '@/components/Chat';
 import Mascot from '@/components/Mascot';
@@ -30,16 +30,16 @@ function CommentList({ topicId, currentUserId, isAdmin, onUse }: CommentListProp
   const [body, setBody] = useState('');
   const visitorKey = getVisitorKey();
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const { data } = await supabase.from('forum_comments').select('id, topic_id, author_id, author_name, body, created_at').eq('topic_id', topicId).order('created_at', { ascending: true });
     setComments((data as ForumComment[]) ?? []);
-  };
+  }, [topicId]);
 
   useEffect(() => {
     void load();
     const channel = supabase.channel(`topic-${topicId}`).on('postgres_changes', { event: '*', schema: 'public', table: 'forum_comments', filter: `topic_id=eq.${topicId}` }, () => { void load(); }).subscribe();
     return () => { void supabase.removeChannel(channel); };
-  }, [topicId]);
+  }, [topicId, load]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -75,18 +75,18 @@ export default function Forum({ session, isAdmin, onRequireMember }: { session: 
   const [openTopic, setOpenTopic] = useState<string | null>(null);
   const visitorKey = getVisitorKey();
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const { data } = await supabase.from('forum_topics').select('id, author_id, author_name, title, body, comment_count, created_at').order('created_at', { ascending: false });
     setTopics((data as ForumTopic[]) ?? []);
-  };
+  }, []);
 
   useEffect(() => {
     void load();
     const channel = supabase.channel('forum-topics').on('postgres_changes', { event: '*', schema: 'public', table: 'forum_topics' }, () => { void load(); }).subscribe();
     return () => { void supabase.removeChannel(channel); };
-  }, []);
+  }, [load]);
 
-  const useForum = async () => {
+  const allowForum = async () => {
     if (session) return true;
     const allowed = await claimGuestUse('forum');
     if (!allowed) onRequireMember();
@@ -95,7 +95,7 @@ export default function Forum({ session, isAdmin, onRequireMember }: { session: 
 
   const createTopic = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!title.trim() || !body.trim() || !(await useForum())) return;
+    if (!title.trim() || !body.trim() || !(await allowForum())) return;
     const payload = session
       ? { title: title.trim(), body: body.trim() }
       : { title: title.trim(), body: body.trim(), visitor_id: visitorKey, author_name: 'Visitante' };
@@ -126,7 +126,7 @@ export default function Forum({ session, isAdmin, onRequireMember }: { session: 
         </div>
       </div>
       <div className="mt-2 flex justify-end"><ReportButton targetType="topic" targetId={t.id} currentUserId={session?.user.id ?? null} /></div>
-      {openTopic === t.id && <div className="mt-4 border-t border-black/5 pt-4"><CommentList topicId={t.id} currentUserId={session?.user.id ?? null} isAdmin={isAdmin} onUse={useForum} /></div>}
+      {openTopic === t.id && <div className="mt-4 border-t border-black/5 pt-4"><CommentList topicId={t.id} currentUserId={session?.user.id ?? null} isAdmin={isAdmin} onUse={allowForum} /></div>}
     </div>)}</div></div>
     <div className="mt-16"><Chat currentUserId={session?.user.id ?? null} isAdmin={isAdmin} onRequireMember={onRequireMember} /></div>
   </div></section>;
