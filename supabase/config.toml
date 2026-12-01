@@ -1,5 +1,5 @@
 [functions.agent]
-verify_jwt = true
+verify_jwt = false
 
-[functions.explora]
+[functions.premium-audio]
 verify_jwt = false

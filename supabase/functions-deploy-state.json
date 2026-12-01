@@ -3,11 +3,11 @@
   "functions": {
     "agent": {
       "hasChanged": false,
-      "hash": "3c64c05377d75d3bb19982ff46299ec79bb1226b3d485f3e6f0aaed068add517"
+      "hash": "d57d6db29a6e37cfee668421385161aca3a9f513c8bde636857fc3b892d67a5b"
     },
-    "explora": {
+    "premium-audio": {
       "hasChanged": false,
-      "hash": "b4d906b2e2801ae19eeb62c46c7eeae31815a21537a4587bbcd0b3893f456922"
+      "hash": "1dd5658fb84a0565e0823e4e72177b2e30007661410cb21c0fdcbc191003652b"
     }
   }
 }
