@@ -45,7 +45,7 @@ export default function Assistant({ isMember, onRequireMember }: { isMember: boo
   return <section id="dequevito" className="section-wrap scroll-mt-24 pb-20">
     <div className="rounded-4xl bg-white/70 p-6 shadow-card md:p-10">
       <div className="flex items-center gap-4">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-brand-cream"><Mascot className="h-16 w-auto" /></div>
+        <Mascot className="h-[132px] w-auto md:h-[220px]" />
         <div><h3 className="text-xl font-extrabold">Pregúntale a Dequevito</h3><p className="text-sm text-black/60">Pregúntame lo que quieras sobre la actualidad</p></div>
       </div>
 

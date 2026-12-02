@@ -16,7 +16,7 @@ export default function Explore({ isMember, onRequireMember }: { isMember: boole
   }, [isMember, onRequireMember]);
 
   return <section id="explora" className="section-wrap py-10 md:py-16">
-    <div className="flex items-end justify-between gap-6"><div><p className="eyebrow">Datos abiertos</p><h2 className="section-title">Explora</h2><p className="mt-4 text-lg text-black/65">El mundo en datos, en directo</p></div><Mascot posture="searching" className="hidden h-40 w-32 md:block" /></div>
+    <div className="flex items-end justify-between gap-6"><div><p className="eyebrow">Datos abiertos</p><h2 className="section-title">Explora</h2><p className="mt-4 text-lg text-black/65">El mundo en datos, en directo</p></div><Mascot posture="searching" className="h-[132px] w-auto md:h-[220px]" /></div>
     <div className="mt-10 grid gap-5 md:grid-cols-2">
       <QuakesCard onUse={() => allowFeature('explora-quakes')} />
       <SportsCard onUse={() => allowFeature('explora-sports')} />

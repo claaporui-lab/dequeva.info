@@ -67,7 +67,7 @@ export default function Podcast({ isMember, onRequireMember }: { isMember: boole
 
   return <section id="podcast" className="bg-brand-pink"><div className="section-wrap">
     <div className="grid gap-12 md:grid-cols-[.8fr_1.2fr] md:items-start">
-      <div className="flex items-start gap-5"><div><p className="eyebrow text-brand-ink">Dale al play</p><h2 className="section-title">Podcast premium · tertulias, debates y temas concretos</h2><p className="mt-6 text-lg leading-relaxed text-black/75">Conversaciones propias para escuchar con calma y entender mejor lo que pasa.</p></div><Mascot posture="reading" className="hidden h-40 w-28 shrink-0 md:block" /></div>
+      <div className="flex items-start gap-5"><div><p className="eyebrow text-brand-ink">Dale al play</p><h2 className="section-title">Podcast premium · tertulias, debates y temas concretos</h2><p className="mt-6 text-lg leading-relaxed text-black/75">Conversaciones propias para escuchar con calma y entender mejor lo que pasa.</p></div><Mascot posture="reading" className="h-[132px] w-auto shrink-0 md:h-[220px]" /></div>
       {isMember ? <PremiumEpisodes episodes={premiumEpisodes} isMember onRequireMember={onRequireMember} /> : <PremiumEpisodes episodes={premiumEpisodes} isMember={false} onRequireMember={onRequireMember} />}
     </div>
   </div></section>;
