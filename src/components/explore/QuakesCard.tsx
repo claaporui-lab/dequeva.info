@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Activity } from 'lucide-react';
+import { useState } from 'react';
+import { Activity, RefreshCw } from 'lucide-react';
 import { ExploreError, ExploreLoading, ExploreShell } from '@/components/explore/ExploreShell';
 
 type Quake = { id: string; magnitude: number; place: string; time: number; url: string };
@@ -14,8 +14,8 @@ function magnitudeStyle(magnitude: number) {
   return 'bg-brand-blue text-brand-ink';
 }
 
-async function loadQuakes(signal: AbortSignal): Promise<Quake[]> {
-  const response = await fetch(USGS_URL, { signal });
+async function loadQuakes(): Promise<Quake[]> {
+  const response = await fetch(USGS_URL);
   if (!response.ok) throw new Error(`USGS ${response.status}`);
   const data = await response.json() as { features?: UsgsFeature[] };
   const features = Array.isArray(data.features) ? data.features : [];
@@ -32,22 +32,33 @@ async function loadQuakes(signal: AbortSignal): Promise<Quake[]> {
 }
 
 export default function QuakesCard({ onUse }: { onUse: () => Promise<boolean> }) {
-  const [state, setState] = useState<{ loading: boolean; quakes: Quake[] | null }>({ loading: true, quakes: null });
+  const [state, setState] = useState<{ loading: boolean; quakes: Quake[] | null; blocked: boolean }>({ loading: false, quakes: null, blocked: true });
 
-  useEffect(() => {
-    const controller = new AbortController();
-    onUse().then(allowed => {
-      if (!allowed) { setState({ loading: false, quakes: [] }); return; }
-      return loadQuakes(controller.signal)
-        .then(quakes => setState({ loading: false, quakes }))
-        .catch(() => { if (!controller.signal.aborted) setState({ loading: false, quakes: null }); });
-    });
-    return () => controller.abort();
-  }, [onUse]);
+  const load = async () => {
+    if (!(await onUse())) { setState({ loading: false, quakes: null, blocked: true }); return; }
+    setState({ loading: true, quakes: null, blocked: false });
+    try {
+      setState({ loading: false, quakes: await loadQuakes(), blocked: false });
+    } catch {
+      setState({ loading: false, quakes: null, blocked: false });
+    }
+  };
 
-  const { loading, quakes } = state;
-  const body = loading ? <ExploreLoading /> : !quakes ? <ExploreError message={LOAD_ERROR} /> : quakes.length === 0
-    ? <p className="text-sm font-semibold text-black/70">Hoy no ha habido terremotos de magnitud 4,5 o más</p>
+  const { loading, quakes, blocked } = state;
+  const body = loading ? <ExploreLoading /> : blocked
+    ? <div className="flex flex-col items-center gap-4 py-4 text-center">
+      <p className="text-sm font-semibold text-black/70">Pulsa el botón para ver los terremotos de hoy</p>
+      <button onClick={load} className="btn bg-brand-ink text-white"><RefreshCw size={16} /> Cargar terremotos</button>
+    </div>
+    : !quakes ? <div className="flex flex-col items-center gap-4 py-4 text-center">
+      <ExploreError message={LOAD_ERROR} />
+      <button onClick={load} className="btn bg-brand-ink text-white"><RefreshCw size={16} /> Reintentar</button>
+    </div>
+    : quakes.length === 0
+    ? <div className="flex flex-col items-center gap-4 py-4 text-center">
+      <p className="text-sm font-semibold text-black/70">Hoy no ha habido terremotos de magnitud 4,5 o más</p>
+      <button onClick={load} className="btn bg-brand-ink text-white"><RefreshCw size={16} /> Reintentar</button>
+    </div>
     : <ul className="divide-y divide-black/5">
       {quakes.map(quake => <li key={quake.id} className="flex items-center gap-4 py-3">
         <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold ${magnitudeStyle(quake.magnitude)}`}>{quake.magnitude.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>

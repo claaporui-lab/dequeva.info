@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ArrowRight, LockKeyhole, Sparkles, X } from 'lucide-react';
 
 type LimitModalProps = {
@@ -7,7 +8,15 @@ type LimitModalProps = {
 };
 
 export default function LimitModal({ feature, onClose, onJoin }: LimitModalProps) {
-  return <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5" onClick={onClose}>
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-5" onClick={onClose}>
     <div className="relative w-full max-w-md rounded-4xl bg-brand-cream p-7 text-center shadow-soft" onClick={event => event.stopPropagation()}>
       <button aria-label="Cerrar" onClick={onClose} className="absolute right-5 top-5 rounded-full bg-black/5 p-2"><X size={20} /></button>
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-pink text-white"><LockKeyhole size={28} /></div>

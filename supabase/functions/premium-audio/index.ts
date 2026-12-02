@@ -8,6 +8,8 @@ const corsHeaders = {
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+const FREE_USES_ENABLED = true;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
   try {
@@ -23,9 +25,11 @@ Deno.serve(async (req: Request) => {
     const { data: userData } = await anon.auth.getUser();
     if (!userData.user) {
       if (visitorKey.length < 16 || visitorKey.length > 200) return json({ error: "Necesitas iniciar sesión" }, 401);
-      const { data: allowed, error: claimError } = await service.rpc("claim_guest_feature_use", { p_visitor_key: visitorKey, p_feature: "podcast" });
-      if (claimError) throw claimError;
-      if (allowed !== true) return json({ error: "FREE_LIMIT" }, 403);
+      if (FREE_USES_ENABLED) {
+        const { data: allowed, error: claimError } = await service.rpc("claim_guest_feature_use", { p_visitor_key: visitorKey, p_feature: "podcast" });
+        if (claimError) throw claimError;
+        if (allowed !== true) return json({ error: "FREE_LIMIT" }, 403);
+      }
     }
 
     const { data: episode, error: episodeError } = await service.from("episodes").select("id").eq("kind", "premium").eq("audio_path", path).maybeSingle();

@@ -21,6 +21,7 @@ const json = (body: unknown, status = 200) =>
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_QUESTIONS_PER_MINUTE = 5;
 const FREE_LIMIT_ERROR = "FREE_LIMIT";
+const FREE_USES_ENABLED = true;
 
 type Source = { title: string; url: string };
 
@@ -73,9 +74,11 @@ Deno.serve(async (req: Request) => {
 
     if (!userData.user) {
       if (visitorKey.length < 16 || visitorKey.length > 200) return json({ error: "Necesitas iniciar sesión" }, 401);
-      const { data: allowed, error: claimError } = await supabase.rpc("claim_guest_feature_use", { p_visitor_key: visitorKey, p_feature: "assistant" });
-      if (claimError) throw claimError;
-      if (allowed !== true) return json({ error: FREE_LIMIT_ERROR }, 403);
+      if (FREE_USES_ENABLED) {
+        const { data: allowed, error: claimError } = await supabase.rpc("claim_guest_feature_use", { p_visitor_key: visitorKey, p_feature: "assistant" });
+        if (claimError) throw claimError;
+        if (allowed !== true) return json({ error: FREE_LIMIT_ERROR }, 403);
+      }
     } else {
       const oneMinuteAgo = new Date(Date.now() - 60_000).toISOString();
       const { count, error: countError } = await supabase

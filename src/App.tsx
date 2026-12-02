@@ -140,8 +140,8 @@ function App() {
     </main>
     <Contact onPrivacy={() => setLegalPage('privacy')} onCookies={() => setLegalPage('cookies')} onConfigureCookies={resetCookies} />
     {cookieChoice === null && <CookieBanner onChoose={chooseCookies} onMoreInfo={() => setLegalPage('cookies')} />}
-    {authMode && <AuthModal mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthMode(null)} onPrivacy={() => { setAuthMode(null); setLegalPage('privacy'); }} />}
     {editing && profile && session && <EditProfileModal profile={profile} user={session.user} onClose={() => setEditing(false)} onSaved={nextProfile => { setProfile(nextProfile); if (nextProfile.avatar_path) supabase.storage.from('member-photos').createSignedUrl(nextProfile.avatar_path, 3600).then(({ data }) => setAvatarUrl(data?.signedUrl ?? null)); }} />}
+    {authMode && <AuthModal mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthMode(null)} onPrivacy={() => { setAuthMode(null); setLegalPage('privacy'); }} />}
     {showAdmin && isAdmin && <AdminPanel onClose={() => setShowAdmin(false)} />}
     {limitFeature && <LimitModal feature={limitFeature} onClose={() => setLimitFeature(null)} onJoin={() => { setLimitFeature(null); setAuthMode('signup'); }} />}
   </>;
