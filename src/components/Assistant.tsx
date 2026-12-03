@@ -52,11 +52,6 @@ export default function Assistant({ isMember, onRequireMember }: { isMember: boo
           <p className="eyebrow">La mascota de De Qué Va</p>
           <h2 className="section-title">Pregúntale a Dequevito</h2>
           <p className="mt-6 text-lg leading-relaxed text-black/70">Dequevito es la mascota de De Qué Va y un asistente de inteligencia artificial. Te acompaña por la web, te explica la actualidad sin rodeos y te responde cuando le preguntas.</p>
-          <div className="mt-7 grid gap-3 sm:grid-cols-3 md:grid-cols-1">
-            <div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Te acompaña</p><p className="mt-1 text-sm leading-relaxed text-black/70">Lo verás por toda la web, guiándote.</p></div>
-            <div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Te explica</p><p className="mt-1 text-sm leading-relaxed text-black/70">Te cuenta cada herramienta de Explora y la actualidad de forma clara.</p></div>
-            <div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Te responde</p><p className="mt-1 text-sm leading-relaxed text-black/70">Pregúntale lo que quieras sobre la actualidad.</p></div>
-          </div>
           <Mascot className="mx-auto mt-6 h-[264px] w-auto md:mx-0 md:h-[440px]" />
         </div>
         <div className="rounded-4xl bg-white/75 p-6 shadow-card md:p-8">
