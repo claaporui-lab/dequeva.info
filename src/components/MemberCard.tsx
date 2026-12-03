@@ -8,7 +8,7 @@ export default function MemberCard({ profile, avatarUrl, onEdit }: { profile: Pr
   if (!profile) return <div className="rounded-[28px] border-[3px] border-brand-pink bg-[linear-gradient(135deg,#FFF8E1,#F0EBF5)] p-7 text-center text-brand-ink"><LockKeyhole size={30} className="mx-auto mb-4 text-brand-pink" /><p className="font-extrabold">Hazte miembro gratis para ver tu carné</p></div>;
 
   return <div>
-    <div className="relative overflow-hidden rounded-[28px] border-[3px] border-brand-pink bg-brand-cream bg-[linear-gradient(rgba(240,157,56,.14)_1px,transparent_1px),linear-gradient(90deg,rgba(240,157,56,.14)_1px,transparent_1px)] bg-[length:24px_24px] p-5 text-brand-ink shadow-soft md:p-7">
+    <div className="relative min-h-full overflow-hidden rounded-[28px] border-[3px] border-brand-pink p-5 text-brand-ink shadow-soft md:p-7" style={{ backgroundColor: '#FFF8E1', backgroundImage: 'linear-gradient(rgba(240,157,56,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(240,157,56,.14) 1px, transparent 1px)', backgroundSize: '24px 24px' }}>
       <Star className="pointer-events-none absolute -left-2 -top-2 h-10 w-10 rotate-12 fill-brand-orange text-brand-orange" aria-hidden="true" />
       <span className="pointer-events-none absolute left-16 top-3 h-3 w-3 rounded-full bg-brand-blue" aria-hidden="true" />
       <MessageCircle className="pointer-events-none absolute bottom-4 left-5 h-7 w-7 text-brand-purple" aria-hidden="true" />
