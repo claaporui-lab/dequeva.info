@@ -10,6 +10,6 @@ export const streakFamily: StreakFamilyMember[] = [
     id: 'dequevita',
     nombre: 'Dequevita',
     díasNecesarios: 1,
-    imagen: null,
+    imagen: '/images/mascot/Mascota_kawaii_con_llama_y_destellos.webp',
   },
 ];

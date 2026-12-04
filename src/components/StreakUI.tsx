@@ -30,7 +30,8 @@ function Character({ id, nombre, imagen }: { id: string; nombre: string; imagen:
 }
 
 export function UnlockModal({ onClose }: { onClose: () => void }) {
-  return <Modal onClose={onClose}><div className="text-center"><div className="mx-auto flex h-40 w-40 items-center justify-center rounded-3xl border-2 border-dashed border-brand-pink/60 bg-white/60 text-sm font-bold text-black/55">Imagen pendiente</div><p className="eyebrow mt-6">Tu familia empieza hoy</p><h2 className="mt-2 text-3xl font-extrabold">¡Has desbloqueado tu racha!</h2><p className="mt-4 text-sm leading-relaxed text-black/70">Dequevita se une a ti. Participa cada día y la familia de Dequevito irá creciendo. Si pierdes la racha, tendrás 3 oportunidades para recuperarla.</p><button type="button" onClick={onClose} className="btn mt-7 w-full bg-brand-pink text-white">¡Genial!</button></div></Modal>;
+  const dequevita = streakFamily[0];
+  return <Modal onClose={onClose}><div className="text-center">{dequevita.imagen ? <img src={dequevita.imagen} alt={dequevita.nombre} className="mx-auto h-40 w-40 object-contain" /> : <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-3xl border-2 border-dashed border-brand-pink/60 bg-white/60 text-sm font-bold text-black/55">Imagen pendiente</div>}<p className="eyebrow mt-6">Tu familia empieza hoy</p><h2 className="mt-2 text-3xl font-extrabold">¡Has desbloqueado tu racha!</h2><p className="mt-4 text-sm leading-relaxed text-black/70">Dequevita se une a ti. Participa cada día y la familia de Dequevito irá creciendo. Si pierdes la racha, tendrás 3 oportunidades para recuperarla.</p><button type="button" onClick={onClose} className="btn mt-7 w-full bg-brand-pink text-white">¡Genial!</button></div></Modal>;
 }
 
 export function RecoveryModal({ days, recoveries, onResolve }: { days: number; recoveries: number; onResolve: (recover: boolean) => Promise<void> }) {
