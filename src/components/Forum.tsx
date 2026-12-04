@@ -23,9 +23,10 @@ type CommentListProps = {
   currentUserId: string | null;
   isAdmin: boolean;
   onUse: () => Promise<boolean>;
+  onParticipation?: () => Promise<void>;
 };
 
-function CommentList({ topicId, currentUserId, isAdmin, onUse }: CommentListProps) {
+function CommentList({ topicId, currentUserId, isAdmin, onUse, onParticipation }: CommentListProps) {
   const [comments, setComments] = useState<ForumComment[]>([]);
   const [body, setBody] = useState('');
   const visitorKey = getVisitorKey();
@@ -48,7 +49,10 @@ function CommentList({ topicId, currentUserId, isAdmin, onUse }: CommentListProp
       ? { topic_id: topicId, body: body.trim() }
       : { topic_id: topicId, body: body.trim(), visitor_id: visitorKey, author_name: 'Visitante' };
     const { error } = await supabase.from('forum_comments').insert(payload);
-    if (!error) setBody('');
+    if (!error) {
+      if (currentUserId && body.trim().length >= 10) void onParticipation?.();
+      setBody('');
+    }
   };
 
   const remove = async (id: string) => {
@@ -68,7 +72,7 @@ function CommentList({ topicId, currentUserId, isAdmin, onUse }: CommentListProp
   </div>;
 }
 
-export default function Forum({ session, isAdmin, onRequireMember }: { session: { user: { id: string } } | null; isAdmin: boolean; onRequireMember: () => void }) {
+export default function Forum({ session, isAdmin, onRequireMember, onParticipation }: { session: { user: { id: string } } | null; isAdmin: boolean; onRequireMember: () => void; onParticipation?: () => Promise<void> }) {
   const [topics, setTopics] = useState<ForumTopic[]>([]);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -100,7 +104,12 @@ export default function Forum({ session, isAdmin, onRequireMember }: { session: 
       ? { title: title.trim(), body: body.trim() }
       : { title: title.trim(), body: body.trim(), visitor_id: visitorKey, author_name: 'Visitante' };
     const { error } = await supabase.from('forum_topics').insert(payload);
-    if (!error) { setTitle(''); setBody(''); void load(); }
+    if (!error) {
+      if (session && body.trim().length >= 10) void onParticipation?.();
+      setTitle('');
+      setBody('');
+      void load();
+    }
   };
 
   const deleteTopic = async (id: string) => {
@@ -126,8 +135,8 @@ export default function Forum({ session, isAdmin, onRequireMember }: { session: 
         </div>
       </div>
       <div className="mt-2 flex justify-end"><ReportButton targetType="topic" targetId={t.id} currentUserId={session?.user.id ?? null} /></div>
-      {openTopic === t.id && <div className="mt-4 border-t border-black/5 pt-4"><CommentList topicId={t.id} currentUserId={session?.user.id ?? null} isAdmin={isAdmin} onUse={allowForum} /></div>}
+      {openTopic === t.id && <div className="mt-4 border-t border-black/5 pt-4"><CommentList topicId={t.id} currentUserId={session?.user.id ?? null} isAdmin={isAdmin} onUse={allowForum} onParticipation={onParticipation} /></div>}
     </div>)}</div></div>
-    <div className="mt-16 rounded-4xl bg-white/70 p-5 shadow-card md:p-7"><Chat currentUserId={session?.user.id ?? null} isAdmin={isAdmin} onRequireMember={onRequireMember} /></div>
+    <div className="mt-16 rounded-4xl bg-white/70 p-5 shadow-card md:p-7"><Chat currentUserId={session?.user.id ?? null} isAdmin={isAdmin} onRequireMember={onRequireMember} onParticipation={onParticipation} /></div>
   </div></section>;
 }

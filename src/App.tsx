@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Camera, Check, Headphones, Instagram, LogOut, Mail, Menu, MessageCircle, Send, Shield, Sparkles, Star, X, Zap } from 'lucide-react';
+import { ArrowRight, Camera, Check, Flame, Headphones, Instagram, LogOut, Mail, Menu, MessageCircle, Send, Shield, Sparkles, Star, X, Zap } from 'lucide-react';
 import type { Session, User } from '@supabase/supabase-js';
 import { team, teamPhotos } from '@/data';
 import { supabase } from '@/lib/supabase';
@@ -18,19 +18,21 @@ import AdminPanel from '@/components/AdminPanel';
 import NewPasswordPage from '@/components/NewPasswordPage';
 import LimitModal from '@/components/LimitModal';
 import { recordEvent } from '@/lib/analytics';
+import { claimMemberStreak, loadMemberStreak, resolveStreakLoss, type MemberStreak } from '@/lib/streak';
+import { RecoveryModal, StreakPanel, StreakToast, UnlockModal } from '@/components/StreakUI';
 
 const ADMIN_EMAIL = 'claudia.apolo.ar@gmail.com';
 
 function Decorative({ children, className = '' }: { children: React.ReactNode; className?: string }) { return <div className={`pointer-events-none absolute text-brand-light ${className}`}>{children}</div>; }
 
-function Navbar({ session, isAdmin, onMember, onLogout, onAdmin }: { session: Session | null; isAdmin: boolean; onMember: () => void; onLogout: () => void; onAdmin: () => void }) {
+function Navbar({ session, isAdmin, streak, onMember, onLogout, onAdmin, onOpenStreak }: { session: Session | null; isAdmin: boolean; streak: MemberStreak | null; onMember: () => void; onLogout: () => void; onAdmin: () => void; onOpenStreak: () => void }) {
   const [open, setOpen] = useState(false);
   const links = [['Inicio', 'inicio'], ['Qué es', 'que-es'], ['Comunidad', 'comunidad'], ['Dequevito', 'dequevito'], ['Explora', 'explora'], ['Podcast', 'podcast'], ['Suscripción', 'suscripcion'], ['Equipo', 'equipo']];
-  return <header className="fixed top-0 z-40 w-full border-b border-black/5 bg-brand-cream/90 backdrop-blur-lg"><div className="mx-auto flex max-w-7xl items-center justify-between h-16 px-5 md:px-8"><a href="#inicio" className="flex items-center gap-3 whitespace-nowrap"><Logo compact /><span className="hidden text-sm font-extrabold tracking-tight sm:inline">De Qué Va</span></a><nav className="hidden items-center gap-6 whitespace-nowrap min-[1100px]:flex">{links.map(([label, id]) => <a key={id} href={`#${id}`} className="whitespace-nowrap text-sm font-semibold transition hover:text-brand-purple">{label}</a>)}</nav><div className="hidden items-center gap-2 min-[1100px]:flex">{session ? <>{isAdmin && <button onClick={onAdmin} className="rounded-full p-3 transition hover:bg-black/5" aria-label="Panel de administración" title="Panel de administración"><Shield size={18} className="text-brand-purple" /></button>}<button onClick={onMember} className="btn bg-brand-pink text-white">Mi carné <ArrowRight size={16} /></button><button onClick={onLogout} className="rounded-full p-3 transition hover:bg-black/5" aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></button></> : <button onClick={onMember} className="btn bg-brand-pink text-white">Hazte miembro <ArrowRight size={16} /></button>}</div><button aria-label="Abrir menú" onClick={() => setOpen(!open)} className="rounded-xl p-2 min-[1100px]:hidden">{open ? <X /> : <Menu />}</button></div>{open && <nav className="flex flex-col gap-1 border-t border-black/5 bg-brand-cream px-5 py-4 min-[1100px]:hidden">{links.map(([label, id]) => <a onClick={() => setOpen(false)} key={id} href={`#${id}`} className="rounded-xl px-3 py-3 font-semibold hover:bg-brand-pink/10">{label}</a>)}{isAdmin && <button onClick={() => { setOpen(false); onAdmin(); }} className="btn mt-2 bg-brand-purple text-white">Panel de administración</button>}{session ? <><button onClick={() => { setOpen(false); onMember(); }} className="btn mt-2 bg-brand-pink text-white">Mi carné</button><button onClick={() => { setOpen(false); onLogout(); }} className="btn mt-2 bg-brand-ink text-white">Cerrar sesión</button></> : <button onClick={() => { setOpen(false); onMember(); }} className="btn mt-2 bg-brand-pink text-white">Hazte miembro</button>}</nav>}</header>;
+  return <header className="fixed top-0 z-40 w-full border-b border-black/5 bg-brand-cream/90 backdrop-blur-lg"><div className="mx-auto flex max-w-7xl items-center justify-between h-16 px-5 md:px-8"><a href="#inicio" className="flex items-center gap-3 whitespace-nowrap"><Logo compact /><span className="hidden text-sm font-extrabold tracking-tight sm:inline">De Qué Va</span></a><nav className="hidden items-center gap-6 whitespace-nowrap min-[1100px]:flex">{links.map(([label, id]) => <a key={id} href={`#${id}`} className="whitespace-nowrap text-sm font-semibold transition hover:text-brand-purple">{label}</a>)}</nav><div className="hidden items-center gap-2 min-[1100px]:flex">{session ? <>{isAdmin && <button onClick={onAdmin} className="rounded-full p-3 transition hover:bg-black/5" aria-label="Panel de administración" title="Panel de administración"><Shield size={18} className="text-brand-purple" /></button>}{streak && streak.current_streak > 0 && <button onClick={onOpenStreak} className="btn bg-brand-orange text-brand-ink"><Flame size={17} /> Mi racha</button>}<button onClick={onMember} className="btn bg-brand-pink text-white">Mi carné <ArrowRight size={16} /></button><button onClick={onLogout} className="rounded-full p-3 transition hover:bg-black/5" aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></button></> : <button onClick={onMember} className="btn bg-brand-pink text-white">Hazte miembro <ArrowRight size={16} /></button>}</div><button aria-label="Abrir menú" onClick={() => setOpen(!open)} className="rounded-xl p-2 min-[1100px]:hidden">{open ? <X /> : <Menu />}</button></div>{open && <nav className="flex flex-col gap-1 border-t border-black/5 bg-brand-cream px-5 py-4 min-[1100px]:hidden">{links.map(([label, id]) => <a onClick={() => setOpen(false)} key={id} href={`#${id}`} className="rounded-xl px-3 py-3 font-semibold hover:bg-brand-pink/10">{label}</a>)}{isAdmin && <button onClick={() => { setOpen(false); onAdmin(); }} className="btn mt-2 bg-brand-purple text-white">Panel de administración</button>}{streak && streak.current_streak > 0 && <button onClick={() => { setOpen(false); onOpenStreak(); }} className="btn mt-2 bg-brand-orange text-brand-ink"><Flame size={17} /> Mi racha</button>}{session ? <><button onClick={() => { setOpen(false); onMember(); }} className="btn mt-2 bg-brand-pink text-white">Mi carné</button><button onClick={() => { setOpen(false); onLogout(); }} className="btn mt-2 bg-brand-ink text-white">Cerrar sesión</button></> : <button onClick={() => { setOpen(false); onMember(); }} className="btn mt-2 bg-brand-pink text-white">Hazte miembro</button>}</nav>}</header>;
 }
 
 function Hero({ onMember }: { onMember: () => void }) { return <section id="inicio" className="relative overflow-hidden pt-16"><Decorative className="right-[9%] top-36 rotate-12 text-5xl">✦</Decorative><Decorative className="left-[4%] top-52 -rotate-12 text-4xl">?</Decorative><div className="section-wrap grid items-center gap-12 pb-14 md:grid-cols-[1.05fr_.95fr] md:pb-20"><div className="reveal"><div className="mb-6 inline-flex items-center gap-2 rounded-full bg-brand-lavender px-4 py-2 text-xs font-bold uppercase tracking-widest"><Sparkles size={15} className="text-brand-purple" /> Noticias con otra mirada</div><h1 className="max-w-3xl text-5xl font-extrabold leading-[.98] tracking-[-.06em] md:text-8xl">Porque siempre hay algo de <span className="text-brand-pink">qué hablar</span></h1><p className="mt-6 max-w-xl text-lg leading-relaxed text-black/70 md:text-xl">Actualidad, cultura y todo lo que te importa, de forma clara, con contexto y sin postureo.</p><div className="mt-8 flex flex-wrap gap-3"><a href="#podcast" className="btn bg-brand-orange"><Headphones size={18} /> Escucha el podcast</a><button onClick={onMember} className="btn bg-brand-pink text-white">Hazte miembro <ArrowRight size={18} /></button></div></div><div className="relative flex justify-center md:justify-end"><div className="absolute -inset-5 rotate-6 rounded-[48px] bg-brand-pink/10" /><div className="relative rounded-[44px] bg-brand-orange p-8 shadow-soft md:-translate-x-8 md:p-12"><Logo /><div className="absolute -right-5 top-8 rounded-full bg-brand-blue p-4 text-brand-ink shadow-card float"><MessageCircle size={26} /></div><div className="absolute -bottom-5 -left-5 rounded-full bg-brand-purple p-4 text-white shadow-card float" style={{ animationDelay: '1s' }}><Zap size={23} /></div><Mascot loading="eager" className="pointer-events-none static mx-auto block h-[240px] w-auto md:absolute md:-bottom-12 md:-right-[140px] md:mx-0 md:h-[400px]" /></div></div></div></section>; }
-function WhatIs() { return <section id="que-es" className="section-wrap py-10 md:py-16"><div className="relative overflow-hidden rounded-[32px] bg-brand-lavender p-7 shadow-soft md:p-12"><MessageCircle className="absolute -right-2 -top-2 h-24 w-24 rotate-12 text-brand-pink/30" /><Sparkles className="absolute bottom-6 right-8 h-10 w-10 text-brand-orange/60" /><div className="relative max-w-4xl"><p className="eyebrow">Qué es</p><h2 className="section-title">Qué es De Qué Va</h2><div className="mt-6 grid gap-4 text-base leading-relaxed text-black/70 md:grid-cols-2 md:gap-8"><p><strong className="font-extrabold text-brand-ink">De Qué Va</strong> nace de una idea sencilla: que informarse no sea una obligación aburrida, sino algo que apetezca. Somos un medio digital hecho por jóvenes y para jóvenes, que cuenta la actualidad de forma clara, cercana y con información contrastada.</p><p>Lo hacemos donde ya estás: en Instagram con las noticias del día, en un podcast diario y en esta web, donde puedes opinar, proponer temas y formar parte de la comunidad.</p></div><div className="mt-7 flex flex-wrap gap-2"><span className="pill bg-brand-pink text-white">Información contrastada</span><span className="pill bg-brand-blue">Hecho por jóvenes, para jóvenes</span><span className="pill bg-brand-orange">Tú también participas</span></div><div className="mt-7 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Comunidad</p><p className="mt-1 text-sm leading-relaxed text-black/70">Tertulias, foro y conversación sin postureo</p></div><div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Podcast</p><p className="mt-1 text-sm leading-relaxed text-black/70">Cada día, la actualidad contada por dos de nosotros</p></div><div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Web</p><p className="mt-1 text-sm leading-relaxed text-black/70">Tertulias, comunidad y ventajas exclusivas</p></div></div><div className="mt-7 flex flex-wrap items-center gap-3 text-sm font-bold"><a href="https://www.instagram.com/dequeva.info" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 transition hover:-translate-y-0.5 hover:bg-white"><Instagram size={16} /> Instagram</a><a href="https://open.spotify.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 transition hover:-translate-y-0.5 hover:bg-white"><Headphones size={16} /> Spotify</a></div></div></div></section>; }
+function WhatIs() { return <section id="que-es" className="section-wrap py-10 md:py-16"><div className="relative overflow-hidden rounded-[32px] bg-brand-lavender p-7 shadow-soft md:p-12"><MessageCircle className="absolute -right-2 -top-2 h-24 w-24 rotate-12 text-brand-pink/30" /><Sparkles className="absolute bottom-6 right-8 h-10 w-10 text-brand-orange/60" /><div className="relative max-w-4xl"><p className="eyebrow">Qué es</p><h2 className="section-title">Qué es De Qué Va</h2><div className="mt-6 grid gap-4 text-base leading-relaxed text-black/70 md:grid-cols-2 md:gap-8"><p><strong className="font-extrabold text-brand-ink">De Qué Va</strong> nace de una idea sencilla: que informarse no sea una obligación aburrida, sino algo que apetezca. Somos un medio digital hecho por jóvenes y para jóvenes, que cuenta la actualidad de forma clara, cercana y con información contrastada.</p><p>Lo hacemos donde ya estás: en Instagram con las noticias del día, en un podcast diario y en esta web, donde puedes opinar, proponer temas y formar parte de la comunidad.</p></div><div className="mt-7 flex flex-wrap gap-2"><span className="pill bg-brand-pink text-white">Información contrastada</span><span className="pill bg-brand-blue">Hecho por jóvenes, para jóvenes</span><span className="pill bg-brand-orange">Tú también participas</span></div><div className="mt-7 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Comunidad</p><p className="mt-1 text-sm leading-relaxed text-black/70">Tertulias, foro y conversación sin postureo</p></div><div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Podcast</p><p className="mt-1 text-sm leading-relaxed text-black/70">Cada día, la actualidad contada por dos de nosotros</p></div><div className="rounded-2xl bg-white/60 p-4"><p className="font-extrabold">Web</p><p className="mt-1 text-sm leading-relaxed text-black/70">Tertulias, comunidad y ventajas exclusivas</p></div></div><div className="mt-7 flex flex-wrap items-center gap-3 text-sm font-bold"><a href="https://www.instagram.com/dequeva.info" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 transition hover:-translate-y-0.5 hover:bg-white"><Instagram size={16} /> Instagram</a><a href="https://open.spotify.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 transition hover:-translate-y-0.5 hover:bg-white"><Headphones size={16} /> Spotify</a></div><div className="mt-8 rounded-[32px] bg-[#FFA545] p-6 text-[#222222] shadow-card md:p-8"><Flame size={30} aria-hidden="true" /><h3 className="mt-4 text-2xl font-extrabold">Desbloquea tu racha</h3><p className="mt-3 leading-relaxed">Si eres miembro, participa cada día en el chat, el foro o proponiendo temas y activarás tu racha. Con ella irás desbloqueando a la familia de Dequevito. Empiezas con Dequevita. Si la pierdes, tienes 3 oportunidades para recuperarla.</p></div></div></div></section>; }
 
 function Subscription({ session, profile, avatarUrl, onMember, onEdit }: { session: Session | null; profile: Profile | null; avatarUrl: string | null; onMember: () => void; onEdit: () => void }) { return <section id="suscripcion" className="section-wrap"><div className="grid gap-12 md:grid-cols-[.85fr_1.15fr] md:items-center"><div><p className="eyebrow">Haz que cuente</p><h2 className="section-title">Más contexto. Más conversación. <span className="text-brand-pink">Más tú</span></h2></div><div className="relative rounded-[48px] bg-[#EB6593] p-8 shadow-card md:p-14"><span className="absolute -top-4 right-8 rotate-6 rounded-full bg-brand-orange px-5 py-2 text-sm font-extrabold text-brand-ink shadow-card">Gratis en el lanzamiento</span><div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-start"><div><h3 className="text-4xl font-extrabold leading-tight text-white md:text-5xl">Suscripción por 4,99 €/mes</h3><span className="mt-6 inline-block rounded-full bg-[#FDB95C] px-6 py-3 text-lg font-extrabold text-brand-ink md:text-xl">Por ahora, gratis por el lanzamiento</span><div className="mt-8">{!session && <button onClick={onMember} className="btn bg-white px-8 py-4 text-lg text-brand-pink">Hazte miembro <ArrowRight size={20} /></button>}</div><div className="mt-10"><h4 className="text-sm font-extrabold uppercase tracking-wider text-white/90">La membresía incluye</h4><div className="mt-6 grid gap-4">{['Foro de la comunidad', 'Tertulias y podcast premium', 'Carné de miembro'].map(item => <div key={item} className="flex gap-3 text-sm font-semibold text-white"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white"><Check size={14} className="text-brand-pink" /></span>{item}</div>)}</div></div></div><div className="flex items-end justify-center gap-4 lg:justify-end"><div className="min-w-0 flex-1"><MemberCard profile={profile} avatarUrl={avatarUrl} onEdit={onEdit} /></div><Mascot posture="default" className="h-[132px] w-auto md:h-[220px]" /></div></div></div></div></section>; }
 function Supporters() { return <section className="border-y border-black/5 bg-white/40 py-10"><div className="text-center"><a href="#contacto" className="btn bg-brand-purple text-white">¿Quieres colaborar con nosotros? <ArrowRight size={17} /></a></div></section>; }
@@ -59,6 +61,11 @@ function App() {
   const [showAdmin, setShowAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [limitFeature, setLimitFeature] = useState<string | null>(null);
+  const [streak, setStreak] = useState<MemberStreak | null>(null);
+  const [streakPanel, setStreakPanel] = useState(false);
+  const [unlockStreak, setUnlockStreak] = useState(false);
+  const [recoveryStreak, setRecoveryStreak] = useState<{ days: number; recoveries: number } | null>(null);
+  const [streakToast, setStreakToast] = useState<number | null>(null);
 
   const loadProfile = async (user: User) => {
     const { data } = await supabase.from('member_profiles').select('id, display_name, avatar_path, member_number, joined_at').eq('id', user.id).maybeSingle();
@@ -102,6 +109,42 @@ function App() {
   const logout = async () => { await supabase.auth.signOut(); };
 
   useEffect(() => {
+    if (!session) { setStreak(null); return; }
+    void loadMemberStreak().then(setStreak);
+  }, [session]);
+
+  const handleParticipation = async () => {
+    if (!session) return;
+    try {
+      const result = await claimMemberStreak();
+      const nextStreak = await loadMemberStreak();
+      setStreak(nextStreak);
+      if (result.lost) {
+        setStreakPanel(false);
+        setRecoveryStreak({ days: result.lost_streak_days ?? result.current_streak, recoveries: result.recoveries_remaining });
+      } else if (result.unlocked && !recoveryStreak && !streakPanel) {
+        setUnlockStreak(true);
+      } else if (result.counted && result.current_streak > 1) {
+        setStreakToast(result.current_streak);
+      }
+    } catch {
+      // The participation itself remains successful if the optional streak update fails.
+    }
+  };
+
+  const handleRecovery = async (recover: boolean) => {
+    try {
+      await resolveStreakLoss(recover);
+      const nextStreak = await loadMemberStreak();
+      setStreak(nextStreak);
+      setRecoveryStreak(null);
+      if (nextStreak && nextStreak.current_streak > 1) setStreakToast(nextStreak.current_streak);
+    } catch {
+      // Keep the recovery window open so the member can try the choice again.
+    }
+  };
+
+  useEffect(() => {
     const track = () => { void recordEvent('page_view', window.location.hash || '#inicio'); };
     track();
     window.addEventListener('hashchange', track);
@@ -117,11 +160,11 @@ function App() {
   const sessionUser = session ? { user: { id: session.user.id } } : null;
 
   return <>
-    <Navbar session={session} isAdmin={isAdmin} onMember={() => session ? setEditing(true) : setAuthMode('signup')} onLogout={logout} onAdmin={() => setShowAdmin(true)} />
+    <Navbar session={session} isAdmin={isAdmin} streak={streak} onMember={() => session ? setEditing(true) : setAuthMode('signup')} onLogout={logout} onAdmin={() => setShowAdmin(true)} onOpenStreak={() => setStreakPanel(true)} />
     <main>
       <Hero onMember={() => session ? setEditing(true) : setAuthMode('signup')} />
       <WhatIs />
-      <Forum session={sessionUser} isAdmin={isAdmin} onRequireMember={() => setLimitFeature('el foro o el chat')} />
+      <Forum session={sessionUser} isAdmin={isAdmin} onRequireMember={() => setLimitFeature('el foro o el chat')} onParticipation={handleParticipation} />
       <Assistant isMember={!!session} onRequireMember={() => setLimitFeature('el asistente')} />
       <Explore isMember={!!session} onRequireMember={() => setLimitFeature('esta herramienta')} />
       <Podcast isMember={!!session} onRequireMember={() => setLimitFeature('el podcast premium')} />
@@ -135,6 +178,10 @@ function App() {
     {authMode && <AuthModal mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthMode(null)} onPrivacy={() => { setAuthMode(null); setLegalPage('privacy'); }} />}
     {showAdmin && isAdmin && <AdminPanel onClose={() => setShowAdmin(false)} />}
     {limitFeature && <LimitModal feature={limitFeature} onClose={() => setLimitFeature(null)} onJoin={() => { setLimitFeature(null); setAuthMode('signup'); }} />}
+    {streakPanel && streak && <StreakPanel streak={streak} onClose={() => setStreakPanel(false)} />}
+    {unlockStreak && !recoveryStreak && <UnlockModal onClose={() => setUnlockStreak(false)} />}
+    {recoveryStreak && <RecoveryModal days={recoveryStreak.days} recoveries={recoveryStreak.recoveries} onResolve={handleRecovery} />}
+    {streakToast !== null && !recoveryStreak && !unlockStreak && <StreakToast days={streakToast} onClose={() => setStreakToast(null)} />}
   </>;
 }
 

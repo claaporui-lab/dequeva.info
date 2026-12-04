@@ -8,7 +8,7 @@ import type { ChatMessage } from '@/lib/types';
 const MAX_LENGTH = 300;
 const HISTORY_SIZE = 50;
 
-export default function Chat({ currentUserId, isAdmin, onRequireMember }: { currentUserId: string | null; isAdmin: boolean; onRequireMember: () => void }) {
+export default function Chat({ currentUserId, isAdmin, onRequireMember, onParticipation }: { currentUserId: string | null; isAdmin: boolean; onRequireMember: () => void; onParticipation?: () => Promise<void> }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
@@ -42,6 +42,7 @@ export default function Chat({ currentUserId, isAdmin, onRequireMember }: { curr
     const { error: insertError } = await supabase.from('chat_messages').insert(payload);
     if (insertError) { setError('No se ha podido enviar el mensaje. Inténtalo de nuevo.'); return; }
     setBody('');
+    if (currentUserId && text.length >= 10) void onParticipation?.();
     void load();
   };
 
